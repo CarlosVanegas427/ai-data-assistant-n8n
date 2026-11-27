@@ -1,2 +1,17 @@
-# ai-data-assistant-n8n
-Asistente conversacional de inteligencia de negocios conectado a flujos n8n y agentes de IA.
+# 📊 DataPulse AI — Agente Conversacional de Inteligencia de Negocios & Orquestación n8n
+
+Interfaz web interactiva conectada a flujos de automatización en **n8n** y **Agentes de Inteligencia Artificial** para consultar bases de datos empresariales mediante lenguaje natural (texto o voz), renderizar análisis en Markdown y exportar resultados tabulares directamente a **Excel (`.xlsx`)** o **texto plano (`.txt`)**.
+
+---
+
+## 🏗️ Arquitectura de la Solución
+
+```mermaid
+flowchart LR
+    U[Usuario / Analista] -->|Texto o Voz Web Speech API| UI[Frontend HTML + Tailwind + JS]
+    UI -->|POST JSON Payload| WH[Webhook Trigger n8n]
+    WH --> AG[Agente IA / LLM + Memoria]
+    AG -->|Generación SQL / Herramientas| DB[(Data Warehouse / PostgreSQL / Redshift)]
+    DB -->|Resultados Tabulares| AG
+    AG -->|Texto Markdown + Audio Base64| UI
+    UI -->|SheetJS| XLS[Exportación Excel .xlsx / .txt]
