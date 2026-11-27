@@ -6,7 +6,7 @@ Interfaz web interactiva conectada a flujos de automatización en **n8n** y **Ag
 
 ## 🏗️ Arquitectura de la Solución
 
-```mermaid
+~~~mermaid
 flowchart LR
     U[Usuario / Analista] -->|Texto o Voz Web Speech API| UI[Frontend HTML + Tailwind + JS]
     UI -->|POST JSON Payload| WH[Webhook Trigger n8n]
@@ -15,7 +15,10 @@ flowchart LR
     DB -->|Resultados Tabulares| AG
     AG -->|Texto Markdown + Audio Base64| UI
     UI -->|SheetJS| XLS[Exportación Excel .xlsx / .txt]
+~~~
+
 ---
+
 ## 👨‍💻 Autor
 
 **Carlos Fernando Vanegas Alfonso**  
