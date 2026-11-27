@@ -6,27 +6,27 @@
     <title>DataPulse AI | Asistente Analítico & Orquestador</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Carga de Marked.js para renderizado Markdown -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <!-- Carga de SheetJS para exportación a Excel -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            primary: '#1e293b',
-                            secondary: '#334155',
-                            accent: '#38bdf8',
-                            accentSoft: '#e0f2fe',
-                            highlight: '#818cf8',
-                            bgLight: '#f8fafc',
-                            borderSoft: '#e2e8f0',
+        if (window.tailwind) {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: {
+                                primary: '#1e293b',
+                                secondary: '#334155',
+                                accent: '#38bdf8',
+                                accentSoft: '#e0f2fe',
+                                highlight: '#818cf8',
+                                bgLight: '#f8fafc',
+                                borderSoft: '#e2e8f0',
+                            }
                         }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
@@ -82,49 +82,30 @@
             background-color: #e0f2fe;
         }
 
-        .bot-response-content p {
-            margin-bottom: 0.75rem;
-        }
-        .bot-response-content p:last-child {
-            margin-bottom: 0;
-        }
-        .bot-response-content strong {
+        .bot-response-content p { margin-bottom: 0.75rem; }
+        .bot-response-content p:last-child { margin-bottom: 0; }
+        .bot-response-content strong { color: #0f172a; font-weight: 600; }
+        .bot-response-content code {
+            background-color: #f1f5f9;
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+            font-size: 0.85em;
             color: #0f172a;
-            font-weight: 600;
         }
-
         .bot-response-content ul {
             margin-top: 0.5rem;
             margin-bottom: 0.75rem;
             padding-left: 1.25rem;
             list-style-type: disc;
         }
-        .bot-response-content ul li {
-            margin-bottom: 0.375rem;
-            color: #334155;
-        }
-
-        .bot-response-content ol {
-            margin-top: 0.5rem;
-            margin-bottom: 0.75rem;
-            padding-left: 1.25rem;
-            list-style-type: decimal;
-        }
-        .bot-response-content ol li {
-            margin-bottom: 0.375rem;
-            color: #334155;
-        }
-
-        .tabla-exportable-oculta {
-            display: none !important;
-        }
+        .bot-response-content ul li { margin-bottom: 0.375rem; color: #334155; }
     </style>
 </head>
 <body class="bg-brand-bgLight text-slate-800 min-h-screen flex antialiased font-sans">
 
-    <!-- BARRA LATERAL (SIDEBAR) -->
+    <!-- BARRA LATERAL -->
     <aside class="hidden md:flex flex-col w-64 bg-brand-primary text-slate-200 border-r border-slate-700/50">
-        <!-- Brand Header -->
         <div class="p-5 border-b border-slate-700/50 flex items-center gap-3">
             <div class="w-9 h-9 rounded-xl bg-brand-accent text-brand-primary flex items-center justify-center font-bold text-lg shadow-md">
                 D
@@ -140,12 +121,11 @@
 
         <div class="flex-1 p-4 space-y-6 overflow-y-auto">
             <div>
-                <button onclick="window.location.reload();" class="w-full bg-brand-secondary hover:bg-slate-600 transition-all text-white text-sm font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 border border-white/10 shadow-sm">
+                <button type="button" id="reset-btn" class="w-full bg-brand-secondary hover:bg-slate-600 transition-all text-white text-sm font-medium py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 border border-white/10 shadow-sm">
                     <i class="fa-solid fa-plus text-xs text-brand-accent"></i> Nueva consulta
                 </button>
             </div>
 
-            <!-- Fuentes Conectadas -->
             <div class="space-y-2">
                 <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-accent px-2">Fuentes Conectadas</span>
                 <div class="grid grid-cols-3 gap-1.5 px-2">
@@ -155,37 +135,26 @@
                 </div>
             </div>
             
-            <!-- Sesión Actual -->
-            <div class="space-y-2">
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-accent px-2">Sesión en Curso</span>
-                <div class="bg-brand-secondary/50 text-white text-xs py-2.5 px-3 rounded-xl flex items-center gap-2.5 border-l-4 border-brand-accent">
-                    <i class="fa-solid fa-chart-line text-xs text-brand-accent"></i>
-                    <span class="truncate">Exploración de KPIs</span>
-                </div>
-            </div>
-
-            <!-- Prompts sugeridos rápidos -->
             <div class="space-y-2">
                 <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-accent px-2">Consultas Rápidas (Demo)</span>
                 <div class="space-y-1.5 text-xs text-slate-300">
-                    <button onclick="runDemoPrompt('Resumen de ventas e ingresos por categoría en el último trimestre')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
+                    <button type="button" data-prompt="Resumen de ventas e ingresos por categoría en el último trimestre" class="demo-quick-btn w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
                         • Ventas trimestrales por categoría
                     </button>
-                    <button onclick="runDemoPrompt('Top 5 productos con mayor margen operativo y rotación')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
+                    <button type="button" data-prompt="Top 5 productos con mayor margen operativo y rotación" class="demo-quick-btn w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
                         • Top productos por margen
                     </button>
-                    <button onclick="runDemoPrompt('Tendencia de retención y tasa de abandono (churn) por segmento')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
+                    <button type="button" data-prompt="Tendencia de retención y tasa de abandono (churn) por segmento" class="demo-quick-btn w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
                         • Análisis de retención y churn
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Footer / Estado -->
         <div class="p-4 border-t border-slate-700/50 bg-brand-primary/80 space-y-1">
             <div class="flex items-center gap-2 text-xs text-brand-accent">
                 <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                <div class="truncate"><span class="font-medium text-slate-200">• Modo Demo Interactivo</span></div>
+                <div class="truncate"><span class="font-medium text-slate-200">• Modo Demo v3.1</span></div>
             </div>
             <p class="text-[10px] text-slate-400">Orquestado con n8n & LLMs</p>
         </div>
@@ -193,8 +162,6 @@
 
     <!-- ÁREA PRINCIPAL -->
     <main class="flex-1 flex flex-col h-screen max-w-full">
-        
-        <!-- Header -->
         <header class="bg-white border-b border-brand-borderSoft px-6 py-4 flex items-center justify-between shadow-sm z-10">
             <div class="flex items-center gap-3">
                 <div class="md:hidden w-8 h-8 rounded-lg bg-brand-primary flex items-center justify-center font-bold text-brand-accent">D</div>
@@ -207,9 +174,6 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button id="stop-audio-btn" onclick="stopAudio()" type="button" class="hidden bg-red-500 hover:bg-red-600 text-white text-xs font-medium px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-md transition-all animate-pulse">
-                    <i class="fa-solid fa-square text-[10px]"></i> Detener Voz
-                </button>
                 <span class="bg-brand-accentSoft text-brand-primary text-xs font-semibold px-3 py-1 rounded-full border border-brand-accent flex items-center gap-1.5 shadow-sm">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Demo Activa
                 </span>
@@ -218,31 +182,23 @@
 
         <!-- Contenedor del Chat -->
         <div id="chat-box" class="flex-1 overflow-y-auto px-4 py-6 md:p-8 space-y-6 bg-brand-bgLight">
-            
-            <!-- Mensaje de Bienvenida -->
             <div class="flex items-start gap-4 max-w-6xl mx-auto">
                 <div class="w-10 h-10 rounded-2xl bg-brand-primary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md border border-brand-accent/30">
                     <i class="fa-solid fa-brain text-base"></i>
                 </div>
                 <div class="bg-white border border-brand-borderSoft p-5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-slate-700 leading-relaxed bot-response-content">
                     <p>¡Hola! Soy <strong>DataPulse AI</strong>, tu agente analítico conectado mediante flujos automatizados en <strong>n8n</strong>.</p>
-                    <p>Puedes saludarme, preguntarme cómo funciona mi arquitectura o solicitar análisis de datos para generar tablas exportables a <strong>Excel (.xlsx)</strong> y <strong>TXT</strong> sobre:</p>
-                    <ul>
-                        <li><strong>Data Warehouse (DWH):</strong> Evolución de ventas, márgenes, estacionalidad y comparativas interanuales.</li>
-                        <li><strong>CRM & Clientes:</strong> Segmentación, tasa de retención, valor de vida del cliente (LTV) y churn.</li>
-                        <li><strong>ERP & Operaciones:</strong> Rotación de inventario, niveles de cumplimiento y tiempos de entrega.</li>
-                    </ul>
+                    <p>Puedes saludarme (ej. <em>"Hola"</em>), preguntarme cómo funciona mi arquitectura o solicitar análisis de datos para generar tablas exportables a <strong>Excel (.xlsx)</strong> y <strong>TXT</strong>.</p>
                     <p class="text-xs text-brand-secondary font-medium pt-1">¿En qué puedo ayudarte hoy?</p>
                 </div>
             </div>
-
         </div>
 
         <!-- Input de Mensajes -->
         <div class="p-4 bg-gradient-to-t from-brand-bgLight to-transparent">
             <div class="max-w-6xl mx-auto">
                 <form id="chat-form" class="bg-white p-2 rounded-2xl shadow-xl border border-brand-borderSoft flex items-center gap-2 focus-within:ring-2 focus-within:ring-brand-accent focus-within:border-brand-accent transition-all">
-                    <input type="text" id="user-input" placeholder="Saluda o escribe una consulta analítica (ej. Hola, o Ventas del trimestre)..." class="flex-1 px-4 py-3 focus:outline-none text-brand-primary placeholder-slate-400 bg-transparent text-sm" required autocomplete="off">
+                    <input type="text" id="user-input" placeholder="Escribe 'Hola' o una consulta analítica (ej. Ventas del trimestre)..." class="flex-1 px-4 py-3 focus:outline-none text-brand-primary placeholder-slate-400 bg-transparent text-sm" autocomplete="off">
                     
                     <button type="button" id="mic-btn" title="Hablar por micrófono" class="bg-slate-100 hover:bg-brand-accentSoft text-brand-primary w-11 h-11 rounded-xl flex items-center justify-center transition-colors shadow-sm flex-shrink-0">
                         <i class="fa-solid fa-microphone text-sm" id="mic-icon"></i>
@@ -255,469 +211,255 @@
                 <p class="text-[11px] text-center text-slate-500 mt-2 font-medium">DataPulse AI • Arquitectura de Datos & Automatización Inteligente</p>
             </div>
         </div>
-
     </main>
 
     <script>
-        // CONFIGURACIÓN: Si se mantiene la URL de ejemplo, funciona en Modo Demo Simulado automáticamente.
-        const N8N_WEBHOOK_URL = "https://tu-instancia-n8n.ejemplo.com/webhook/agente-analitico";
-        const IS_DEMO_MODE = N8N_WEBHOOK_URL.includes("ejemplo.com");
+        document.addEventListener('DOMContentLoaded', function () {
+            const chatBox = document.getElementById('chat-box');
+            const chatForm = document.getElementById('chat-form');
+            const userInput = document.getElementById('user-input');
+            const micBtn = document.getElementById('mic-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const quickBtns = document.querySelectorAll('.demo-quick-btn');
 
-        const chatBox = document.getElementById('chat-box');
-        const micBtn = document.getElementById('mic-btn');
-        const micIcon = document.getElementById('mic-icon');
-        const userInput = document.getElementById('user-input');
-        const chatForm = document.getElementById('chat-form');
-
-        let usedMic = false;
-
-        function runDemoPrompt(text) {
-            userInput.value = text;
-            sendChatMessage();
-        }
-
-        function exportTableToExcel(table, filename) {
-            const wb = XLSX.utils.table_to_book(table, { sheet: "Reporte_DataPulse" });
-            XLSX.writeFile(wb, filename);
-        }
-
-        function exportTableToTxt(table, filename) {
-            let rows = Array.from(table.querySelectorAll('tr'));
-            let txtContent = rows.map(row => {
-                let cols = Array.from(row.querySelectorAll('th, td'));
-                return cols.map(c => c.innerText.trim()).join('\t');
-            }).join('\n');
-
-            const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = filename;
-            link.click();
-        }
-
-        function addDownloadButtons(container) {
-            const tables = container.querySelectorAll('table');
-            tables.forEach((table) => {
-                if (table.dataset.hasDownloadBtn) return;
-                table.dataset.hasDownloadBtn = "true";
-
-                const btnContainer = document.createElement('div');
-                btnContainer.className = 'flex flex-wrap gap-2 mt-3 mb-2';
-
-                const excelBtn = document.createElement('button');
-                excelBtn.type = 'button';
-                excelBtn.className = 'bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 font-medium transition-colors shadow-md';
-                excelBtn.innerHTML = '<i class="fa-solid fa-file-excel"></i> Descargar Excel (.xlsx)';
-                excelBtn.onclick = () => exportTableToExcel(table, `DataPulse_reporte_${Date.now()}.xlsx`);
-
-                const txtBtn = document.createElement('button');
-                txtBtn.type = 'button';
-                txtBtn.className = 'bg-brand-secondary hover:bg-brand-primary text-white text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 font-medium transition-colors shadow-md';
-                txtBtn.innerHTML = '<i class="fa-solid fa-file-lines"></i> Descargar TXT (.txt)';
-                txtBtn.onclick = () => exportTableToTxt(table, `DataPulse_reporte_${Date.now()}.txt`);
-
-                btnContainer.appendChild(excelBtn);
-                btnContainer.appendChild(txtBtn);
-
-                const parentTarget = table.closest('.tabla-exportable-oculta') || table;
-                parentTarget.parentNode.insertBefore(btnContainer, parentTarget.nextSibling);
-            });
-        }
-
-        // ==========================================
-        // MOTOR DE RESPUESTAS CONVERSACIONAL + DEMO
-        // ==========================================
-        function getSimulatedAgentResponse(query) {
-            const q = query.toLowerCase().trim()
-                .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // Quita tildes para facilitar coincidencias
-
-            // 1. Saludos y charla inicial
-            if (/^(hola|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos|como estas|hola como estas|buen dia)\b/.test(q)) {
-                return `¡Hola! 👋 Qué gusto saludarte. Estoy activo y conectado en **Modo Demo Interactivo**.
-
-Puedo ayudarte a simular consultas de inteligencia de negocios y generar reportes descargables en **Excel (.xlsx)** o **TXT**. Prueba pedirme algo como:
-* *"Muéstrame las ventas del último trimestre"*
-* *"¿Cuáles son los productos con mayor margen?"*
-* *"Analiza la retención y el churn de clientes"*
-* *"¿Cómo funciona tu arquitectura con n8n?"*`;
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = String(str);
+                return div.innerHTML;
             }
 
-            // 2. Preguntas sobre identidad, arquitectura o funcionamiento
-            if (q.includes("quien eres") || q.includes("que haces") || q.includes("como funcionas") || q.includes("arquitectura") || q.includes("n8n") || q.includes("ayuda")) {
-                return `Soy **DataPulse AI**, una interfaz conversacional diseñada por **Carlos Vanegas** para demostrar cómo integrar **Agentes de Inteligencia Artificial** con flujos de automatización en **n8n** y bases de datos empresariales.
-
-### ⚙️ ¿Cómo opero en producción?
-1. **Captura Multimodal:** Recibo tu consulta por texto o voz (`Web Speech API`).
-2. **Orquestación n8n:** Envío la petición mediante un `Webhook POST` hacia un flujo en n8n donde un Agente LLM interpreta la intención.
-3. **Consulta SQL Segura:** El agente consulta vistas gobernadas en **PostgreSQL / Redshift** (con reglas de solo lectura).
-4. **Entrega Accionable:** Devuelvo el análisis ejecutivo en Markdown junto con tablas exportables a **Excel** mediante `SheetJS`.
-
-¿Te gustaría que ejecutemos una consulta de prueba sobre ventas o clientes?`;
-            }
-
-            // 3. Agradecimientos o despedidas
-            if (/^(gracias|muchas gracias|excelente|genial|perfecto|adios|chao|hasta luego)\b/.test(q)) {
-                return `¡Con mucho gusto! 😊 Si necesitas explorar otro indicador de negocio o descargar otro reporte en Excel, aquí sigo disponible.`;
-            }
-
-            // 4. Consultas de Ventas / Ingresos
-            if (q.includes("venta") || q.includes("ingreso") || q.includes("trimestre") || q.includes("categor")) {
-                return `### 📊 Resumen de Ventas e Ingresos por Categoría (Último Trimestre)
-
-El agente SQL consultó el **Data Warehouse (DWH)** consolidando las transacciones del último trimestre. Se observa un crecimiento neto del **+14.8%** frente al periodo anterior:
-
-| Categoría | Unidades Vendidas | Ingresos Totales (USD) | Margen Bruto | Variación YoY |
-| :--- | :---: | :---: | :---: | :---: |
-| Cloud & Infraestructura | 1,420 | $482,500 | 46.2% | +18.4% |
-| Analítica & BI | 980 | $315,200 | 54.0% | +22.1% |
-| Automatización RPA | 760 | $248,900 | 49.5% | +15.7% |
-| Soporte & Mantenimiento | 2,150 | $194,300 | 38.1% | +4.2% |
-| **Total Consolidado** | **5,310** | **$1,240,900** | **47.4%** | **+14.8%** |
-
-* **Hallazgo clave:** La categoría *Analítica & BI* lidera la rentabilidad operativa con un margen del 54.0%. Puedes descargar esta tabla usando los botones inferiores.`;
-            }
-
-            // 5. Consultas de Margen / Productos
-            if (q.includes("margen") || q.includes("producto") || q.includes("top") || q.includes("rotaci")) {
-                return `### 🏆 Top 5 Productos con Mayor Margen Operativo y Rotación
-
-A partir del cruce entre las tablas de **ERP (Inventario)** y **Facturación**, estos son los 5 productos de mayor contribución neta:
-
-| SKU / Código | Producto / Solución | Precio Promedio | Costo Unitario | Margen Operativo | Índice Rotación |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| \`PRD-104\` | Suite Orquestación IA Enterprise | $4,500 | $1,350 | 70.0% | 9.4x |
-| \`PRD-209\` | Conector ETL Cloud Real-Time | $2,800 | $980 | 65.0% | 8.7x |
-| \`PRD-312\` | Módulo Gobierno & Seguridad RLS | $1,950 | $741 | 62.0% | 7.9x |
-| \`PRD-118\` | Bot RPA Conciliación Bancaria | $2,200 | $924 | 58.0% | 8.1x |
-| \`PRD-405\` | Dashboard Ejecutivo KPI Pack | $1,500 | $690 | 54.0% | 10.2x |
-
-* **Recomendación del Agente:** El SKU \`PRD-405\` presenta la rotación más alta (**10.2x**), ideal como producto de entrada para *cross-selling*.`;
-            }
-
-            // 6. Consultas de Retención / Churn / Clientes
-            if (q.includes("retenci") || q.includes("churn") || q.includes("abandono") || q.includes("cliente")) {
-                return `### 📈 Análisis de Retención y Tasa de Abandono (Churn) por Segmento
-
-El modelo analítico sobre la base de **CRM** refleja una reducción sostenida del *churn* global de **1.3 puntos porcentuales**:
-
-| Segmento de Cliente | Clientes Activos | Tasa Retención | Churn Trimestral | LTV Promedio (USD) | Estado Riesgo |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Corporativo / Enterprise | 145 | 96.8% | 3.2% | $48,500 | Bajo |
-| Mediana Empresa (Mid-Market) | 412 | 92.4% | 7.6% | $18,200 | Moderado |
-| PyMEs & Startups | 890 | 86.5% | 13.5% | $5,400 | Alto |
-| Sector Público / Institucional | 64 | 98.1% | 1.9% | $62,000 | Muy Bajo |
-
-* **Insight accionable:** El segmento *PyMEs & Startups* concentra el mayor índice de abandono (**13.5%**), principalmente durante los primeros 60 días de onboarding.`;
-            }
-
-            // 7. Cualquier otra consulta libre
-            return `### 🤖 Resultado de Consulta Analítica (Simulación Demo)
-
-He procesado tu mensaje: *"${escapeHTML(query)}"* ejecutando una consulta estructurada sobre el repositorio de demostración:
-
-| Dimensión Analizada | Registros Procesados | Métrica Principal | Cumplimiento Meta | Tendencia |
-| :--- | :---: | :---: | :---: | :---: |
-| Región Norte | 14,280 | $412,300 | 104.2% | +11.5% |
-| Región Centro | 21,640 | $638,900 | 108.7% | +16.2% |
-| Región Sur | 9,850 | $289,400 | 96.4% | -2.1% |
-| Canal Digital / Directo | 18,920 | $540,100 | 112.0% | +24.8% |
-
-* **Tip:** También puedes saludarme o hacer clic en las consultas rápidas del panel izquierdo para ver otros escenarios.`;
-        }
-
-        // ==========================================
-        // RECONOCIMIENTO DE VOZ HÍBRIDO (MÓVIL / PC)
-        // ==========================================
-        let isListening = false;
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        let recognition = null;
-
-        let silenceTimer = null;
-        const SILENCE_TIMEOUT_MS = 2500;
-
-        const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-
-        if (SpeechRecognition) {
-            recognition = new SpeechRecognition();
-            recognition.lang = 'es-ES';
-            recognition.continuous = !isMobileDevice;
-            recognition.interimResults = true;
-
-            recognition.onstart = () => {
-                isListening = true;
-                micBtn.classList.remove('bg-slate-100', 'text-brand-primary');
-                micBtn.classList.add('bg-red-500', 'text-white', 'animate-pulse');
-                micIcon.classList.remove('fa-microphone');
-                micIcon.classList.add('fa-microphone-slash');
-            };
-
-            recognition.onend = () => {
-                isListening = false;
-                micBtn.classList.remove('bg-red-500', 'text-white', 'animate-pulse');
-                micBtn.classList.add('bg-slate-100', 'text-brand-primary');
-                micIcon.classList.remove('fa-microphone-slash');
-                micIcon.classList.add('fa-microphone');
-                if (silenceTimer) clearTimeout(silenceTimer);
-
-                if (usedMic && userInput.value.trim() !== '') {
-                    sendChatMessage();
-                }
-            };
-
-            recognition.onresult = (event) => {
-                if (silenceTimer) clearTimeout(silenceTimer);
-
-                if (isMobileDevice) {
-                    const currentIndex = event.results.length - 1;
-                    const transcript = event.results[currentIndex][0].transcript.trim();
-                    if (transcript) {
-                        userInput.value = transcript;
-                        usedMic = true;
-                    }
-                } else {
-                    let fullTranscript = '';
-                    for (let i = 0; i < event.results.length; i++) {
-                        fullTranscript += event.results[i][0].transcript;
-                    }
-                    if (fullTranscript.trim()) {
-                        userInput.value = fullTranscript.trim();
-                        usedMic = true;
-                    }
-
-                    silenceTimer = setTimeout(() => {
-                        if (userInput.value.trim() !== '') {
-                            if (isListening) recognition.stop();
-                        }
-                    }, SILENCE_TIMEOUT_MS);
-                }
-            };
-
-            recognition.onerror = (event) => {
-                console.error('Error de reconocimiento de voz:', event.error);
-                if (isListening) recognition.stop();
-            };
-
-            micBtn.addEventListener('click', () => {
-                if (isListening) {
-                    if (silenceTimer) clearTimeout(silenceTimer);
-                    recognition.stop();
-                } else {
-                    userInput.value = '';
-                    usedMic = true;
+            function renderText(text) {
+                if (window.marked && typeof window.marked.parse === 'function') {
                     try {
-                        recognition.start();
+                        return window.marked.parse(text);
                     } catch (e) {
-                        console.error('No se pudo iniciar el micrófono:', e);
+                        console.warn('Error en marked.parse:', e);
                     }
                 }
-            });
-        } else {
-            micBtn.style.display = 'none';
-        }
-
-        // ==========================================
-        // REPRODUCTOR Y CONTROL DE VOZ NEURONAL
-        // ==========================================
-        let currentAudio = null;
-
-        function stopAudio() {
-            if (currentAudio) {
-                currentAudio.pause();
-                currentAudio.currentTime = 0;
-                currentAudio = null;
+                return escapeHTML(text).replace(/\n/g, '<br>');
             }
-            const stopBtn = document.getElementById('stop-audio-btn');
-            if (stopBtn) stopBtn.classList.add('hidden');
-        }
 
-        function playBase64Audio(base64Data) {
-            if (!base64Data) return;
-            stopAudio();
-
-            try {
-                currentAudio = new Audio(base64Data);
-                const stopBtn = document.getElementById('stop-audio-btn');
-                if (stopBtn) stopBtn.classList.remove('hidden');
-
-                currentAudio.play().catch(err => {
-                    console.error("Error al reproducir el audio de voz:", err);
-                    stopAudio();
-                });
-
-                currentAudio.onended = () => {
-                    stopAudio();
-                };
-            } catch (e) {
-                console.error("Error creando el objeto Audio:", e);
-                stopAudio();
-            }
-        }
-
-        function escapeHTML(str) {
-            return str.replace(/[&<>'"]/g, 
-                tag => ({ '&': '&', '<': '<', '>': '>', "'": ''', '"': '"' }[tag] || tag)
-            );
-        }
-
-        function renderText(text) {
-            if (window.marked && typeof window.marked.parse === 'function') {
-                try {
-                    return window.marked.parse(text);
-                } catch (e) {
-                    console.error("Error interpretando markdown:", e);
+            function exportTableToExcel(table, filename) {
+                if (!window.XLSX) {
+                    alert('La librería de Excel aún se está cargando. Intenta de nuevo en unos segundos.');
+                    return;
                 }
+                const wb = XLSX.utils.table_to_book(table, { sheet: 'Reporte_DataPulse' });
+                XLSX.writeFile(wb, filename);
             }
-            return escapeHTML(text).replace(/\n/g, '<br>');
-        }
 
-        function showTypingIndicator() {
-            const indicator = document.createElement('div');
-            indicator.id = 'typing-indicator';
-            indicator.className = 'flex items-start gap-4 max-w-6xl mx-auto';
-            indicator.innerHTML = `
-                <div class="w-10 h-10 rounded-2xl bg-brand-primary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md border border-brand-accent/30">
-                    <i class="fa-solid fa-brain text-base"></i>
-                </div>
-                <div class="bg-white border border-brand-borderSoft px-4 py-3.5 rounded-2xl rounded-tl-none shadow-sm flex items-center gap-1.5">
-                    <span class="typing-dot w-2 h-2 bg-brand-secondary rounded-full"></span>
-                    <span class="typing-dot w-2 h-2 bg-brand-accent rounded-full"></span>
-                    <span class="typing-dot w-2 h-2 bg-brand-highlight rounded-full"></span>
-                </div>
-            `;
-            chatBox.appendChild(indicator);
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
+            function exportTableToTxt(table, filename) {
+                const rows = Array.from(table.querySelectorAll('tr'));
+                const txtContent = rows.map(function (row) {
+                    const cols = Array.from(row.querySelectorAll('th, td'));
+                    return cols.map(function (c) { return c.innerText.trim(); }).join('\t');
+                }).join('\n');
 
-        function removeTypingIndicator() {
-            const indicator = document.getElementById('typing-indicator');
-            if (indicator) indicator.remove();
-        }
+                const blob = new Blob([txtContent], { type: 'text/plain;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = filename;
+                link.click();
+            }
 
-        // ==========================================
-        // ENVÍO DE CONSULTA (DEMO O WEBHOOK N8N)
-        // ==========================================
-        async function sendChatMessage() {
-            stopAudio();
+            function addDownloadButtons(container) {
+                const tables = container.querySelectorAll('table');
+                tables.forEach(function (table) {
+                    if (table.dataset.hasDownloadBtn) return;
+                    table.dataset.hasDownloadBtn = 'true';
 
-            const message = userInput.value.trim();
-            if(!message) return;
+                    const btnContainer = document.createElement('div');
+                    btnContainer.className = 'flex flex-wrap gap-2 mt-3 mb-2';
 
-            const wasVoiceInput = usedMic;
-            usedMic = false;
-            
-            const userMsgDiv = document.createElement('div');
-            userMsgDiv.className = 'flex flex-row-reverse items-start gap-4 max-w-6xl mx-auto';
-            userMsgDiv.innerHTML = `
-                <div class="w-10 h-10 rounded-2xl bg-brand-secondary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md">
-                    <i class="fa-solid fa-user text-sm"></i>
-                </div>
-                <div class="bg-brand-secondary text-white p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] leading-relaxed text-sm">
-                    ${escapeHTML(message)}
-                </div>
-            `;
-            chatBox.appendChild(userMsgDiv);
-            
-            userInput.value = '';
-            chatBox.scrollTop = chatBox.scrollHeight;
+                    const excelBtn = document.createElement('button');
+                    excelBtn.type = 'button';
+                    excelBtn.className = 'bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 font-medium transition-colors shadow-md';
+                    excelBtn.innerHTML = '<i class="fa-solid fa-file-excel"></i> Descargar Excel (.xlsx)';
+                    excelBtn.addEventListener('click', function () {
+                        exportTableToExcel(table, 'DataPulse_reporte_' + Date.now() + '.xlsx');
+                    });
 
-            showTypingIndicator();
+                    const txtBtn = document.createElement('button');
+                    txtBtn.type = 'button';
+                    txtBtn.className = 'bg-brand-secondary hover:bg-brand-primary text-white text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 font-medium transition-colors shadow-md';
+                    txtBtn.innerHTML = '<i class="fa-solid fa-file-lines"></i> Descargar TXT (.txt)';
+                    txtBtn.addEventListener('click', function () {
+                        exportTableToTxt(table, 'DataPulse_reporte_' + Date.now() + '.txt');
+                    });
 
-            // Modo Demo Simulado
-            if (IS_DEMO_MODE) {
-                setTimeout(() => {
+                    btnContainer.appendChild(excelBtn);
+                    btnContainer.appendChild(txtBtn);
+                    table.parentNode.insertBefore(btnContainer, table.nextSibling);
+                });
+            }
+
+            function getSimulatedAgentResponse(query) {
+                const q = query.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+                if (/^(hola|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos|como estas|buen dia)/.test(q)) {
+                    return '¡Hola! 👋 Qué gusto saludarte. Estoy operando en **Modo Demo v3.1**.\n\n' +
+                        'Puedo simular consultas de inteligencia de negocios y generar tablas exportables a **Excel (.xlsx)** o **TXT**. Prueba escribir o hacer clic en:\n' +
+                        '* *"Muéstrame las ventas del último trimestre"*\n' +
+                        '* *"¿Cuáles son los productos con mayor margen?"*\n' +
+                        '* *"Analiza la retención y el churn de clientes"*\n' +
+                        '* *"¿Cómo funciona tu arquitectura con n8n?"*';
+                }
+
+                if (q.includes('quien eres') || q.includes('que haces') || q.includes('como funcionas') || q.includes('arquitectura') || q.includes('n8n') || q.includes('ayuda')) {
+                    return 'Soy **DataPulse AI**, una interfaz conversacional creada por **Carlos Vanegas** para demostrar la integración entre **Agentes de IA**, flujos en **n8n** y bases de datos empresariales.\n\n' +
+                        '* **Orquestación:** Recibo consultas por texto o voz y las envío vía Webhook a un flujo n8n.\n' +
+                        '* **Analítica SQL:** Un agente LLM traduce la pregunta a SQL seguro sobre **Redshift / PostgreSQL**.\n' +
+                        '* **Exportación:** Las tablas generadas incluyen descarga directa a **Excel** y **TXT**.';
+                }
+
+                if (/^(gracias|muchas gracias|excelente|genial|perfecto|adios|chao|hasta luego)/.test(q)) {
+                    return '¡Con mucho gusto! 😊 Si deseas probar otra consulta o descargar un reporte en Excel, aquí sigo disponible.';
+                }
+
+                if (q.includes('venta') || q.includes('ingreso') || q.includes('trimestre') || q.includes('categor')) {
+                    return '### 📊 Resumen de Ventas e Ingresos por Categoría (Último Trimestre)\n\n' +
+                        '| Categoría | Unidades Vendidas | Ingresos Totales (USD) | Margen Bruto | Variación YoY |\n' +
+                        '| :--- | :---: | :---: | :---: | :---: |\n' +
+                        '| Cloud & Infraestructura | 1,420 | $482,500 | 46.2% | +18.4% |\n' +
+                        '| Analítica & BI | 980 | $315,200 | 54.0% | +22.1% |\n' +
+                        '| Automatización RPA | 760 | $248,900 | 49.5% | +15.7% |\n' +
+                        '| Soporte & Mantenimiento | 2,150 | $194,300 | 38.1% | +4.2% |\n' +
+                        '| **Total Consolidado** | **5,310** | **$1,240,900** | **47.4%** | **+14.8%** |\n\n' +
+                        '* **Hallazgo clave:** *Analítica & BI* lidera la rentabilidad con un margen del 54.0%.';
+                }
+
+                if (q.includes('margen') || q.includes('producto') || q.includes('top') || q.includes('rotaci')) {
+                    return '### 🏆 Top 5 Productos con Mayor Margen Operativo\n\n' +
+                        '| SKU | Producto / Solución | Precio Promedio | Margen Operativo | Índice Rotación |\n' +
+                        '| :--- | :--- | :---: | :---: | :---: |\n' +
+                        '| <code>PRD-104</code> | Suite Orquestación IA Enterprise | $4,500 | 70.0% | 9.4x |\n' +
+                        '| <code>PRD-209</code> | Conector ETL Cloud Real-Time | $2,800 | 65.0% | 8.7x |\n' +
+                        '| <code>PRD-312</code> | Módulo Gobierno & Seguridad RLS | $1,950 | 62.0% | 7.9x |\n' +
+                        '| <code>PRD-118</code> | Bot RPA Conciliación Bancaria | $2,200 | 58.0% | 8.1x |\n' +
+                        '| <code>PRD-405</code> | Dashboard Ejecutivo KPI Pack | $1,500 | 54.0% | 10.2x |';
+                }
+
+                if (q.includes('retenci') || q.includes('churn') || q.includes('abandono') || q.includes('cliente')) {
+                    return '### 📈 Análisis de Retención y Churn por Segmento\n\n' +
+                        '| Segmento de Cliente | Clientes Activos | Tasa Retención | Churn Trimestral | LTV Promedio |\n' +
+                        '| :--- | :---: | :---: | :---: | :---: |\n' +
+                        '| Corporativo / Enterprise | 145 | 96.8% | 3.2% | $48,500 |\n' +
+                        '| Mediana Empresa | 412 | 92.4% | 7.6% | $18,200 |\n' +
+                        '| PyMEs & Startups | 890 | 86.5% | 13.5% | $5,400 |\n' +
+                        '| Sector Público | 64 | 98.1% | 1.9% | $62,000 |';
+                }
+
+                return '### 🤖 Resultado de Consulta Analítica (Simulación Demo)\n\n' +
+                    'He procesado tu solicitud: *"' + escapeHTML(query) + '"* sobre el repositorio de demostración:\n\n' +
+                    '| Dimensión Analizada | Registros Procesados | Métrica Principal | Cumplimiento Meta | Tendencia |\n' +
+                    '| :--- | :---: | :---: | :---: | :---: |\n' +
+                    '| Región Norte | 14,280 | $412,300 | 104.2% | +11.5% |\n' +
+                    '| Región Centro | 21,640 | $638,900 | 108.7% | +16.2% |\n' +
+                    '| Región Sur | 9,850 | $289,400 | 96.4% | -2.1% |\n' +
+                    '| Canal Digital | 18,920 | $540,100 | 112.0% | +24.8% |';
+            }
+
+            function showTypingIndicator() {
+                const indicator = document.createElement('div');
+                indicator.id = 'typing-indicator';
+                indicator.className = 'flex items-start gap-4 max-w-6xl mx-auto';
+                indicator.innerHTML =
+                    '<div class="w-10 h-10 rounded-2xl bg-brand-primary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md border border-brand-accent/30">' +
+                        '<i class="fa-solid fa-brain text-base"></i>' +
+                    '</div>' +
+                    '<div class="bg-white border border-brand-borderSoft px-4 py-3.5 rounded-2xl rounded-tl-none shadow-sm flex items-center gap-1.5">' +
+                        '<span class="typing-dot w-2 h-2 bg-brand-secondary rounded-full"></span>' +
+                        '<span class="typing-dot w-2 h-2 bg-brand-accent rounded-full"></span>' +
+                        '<span class="typing-dot w-2 h-2 bg-brand-highlight rounded-full"></span>' +
+                    '</div>';
+                chatBox.appendChild(indicator);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            function removeTypingIndicator() {
+                const indicator = document.getElementById('typing-indicator');
+                if (indicator) indicator.remove();
+            }
+
+            function sendChatMessage() {
+                const message = userInput.value.trim();
+                if (!message) return;
+
+                const userMsgDiv = document.createElement('div');
+                userMsgDiv.className = 'flex flex-row-reverse items-start gap-4 max-w-6xl mx-auto';
+                userMsgDiv.innerHTML =
+                    '<div class="w-10 h-10 rounded-2xl bg-brand-secondary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md">' +
+                        '<i class="fa-solid fa-user text-sm"></i>' +
+                    '</div>' +
+                    '<div class="bg-brand-secondary text-white p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] leading-relaxed text-sm">' +
+                        escapeHTML(message) +
+                    '</div>';
+                chatBox.appendChild(userMsgDiv);
+
+                userInput.value = '';
+                chatBox.scrollTop = chatBox.scrollHeight;
+
+                showTypingIndicator();
+
+                setTimeout(function () {
                     removeTypingIndicator();
                     const simulatedMarkdown = getSimulatedAgentResponse(message);
                     const formattedHtml = renderText(simulatedMarkdown);
 
                     const botMsgContainer = document.createElement('div');
                     botMsgContainer.className = 'flex items-start gap-4 max-w-6xl mx-auto';
-                    botMsgContainer.innerHTML = `
-                        <div class="w-10 h-10 rounded-2xl bg-brand-primary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md border border-brand-accent/30">
-                            <i class="fa-solid fa-brain text-base"></i>
-                        </div>
-                        <div class="bg-white border border-brand-borderSoft p-5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-slate-700 overflow-x-auto bot-response-content">
-                            ${formattedHtml}
-                        </div>
-                    `;
+                    botMsgContainer.innerHTML =
+                        '<div class="w-10 h-10 rounded-2xl bg-brand-primary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md border border-brand-accent/30">' +
+                            '<i class="fa-solid fa-brain text-base"></i>' +
+                        '</div>' +
+                        '<div class="bg-white border border-brand-borderSoft p-5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-slate-700 overflow-x-auto bot-response-content">' +
+                            formattedHtml +
+                        '</div>';
 
                     chatBox.appendChild(botMsgContainer);
                     addDownloadButtons(botMsgContainer);
                     chatBox.scrollTop = chatBox.scrollHeight;
-                }, 700);
-                return;
+                }, 550);
             }
 
-            // Conexión real cuando se configura un Webhook válido de n8n
-            try {
-                const response = await fetch(N8N_WEBHOOK_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ 
-                        text: message 
-                    })
+            chatForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                sendChatMessage();
+            });
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', function () {
+                    window.location.reload();
                 });
-
-                removeTypingIndicator();
-
-                if (!response.ok) throw new Error('Error de servidor: ' + response.status);
-
-                const data = await response.json();
-                
-                let rawText = "";
-                let audioPayload = null;
-
-                if (typeof data === 'string') {
-                    rawText = data;
-                } else if (data.response) {
-                    rawText = data.response.message || "";
-                    audioPayload = data.response.audio || null;
-                } else if (data.message) {
-                    rawText = data.message;
-                    audioPayload = data.audio || null;
-                }
-
-                const formattedHtml = renderText(rawText);
-
-                const botMsgContainer = document.createElement('div');
-                botMsgContainer.className = 'flex items-start gap-4 max-w-6xl mx-auto';
-                botMsgContainer.innerHTML = `
-                    <div class="w-10 h-10 rounded-2xl bg-brand-primary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md border border-brand-accent/30">
-                        <i class="fa-solid fa-brain text-base"></i>
-                    </div>
-                    <div class="bg-white border border-brand-borderSoft p-5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-slate-700 overflow-x-auto bot-response-content">
-                        ${formattedHtml}
-                    </div>
-                `;
-
-                chatBox.appendChild(botMsgContainer);
-                addDownloadButtons(botMsgContainer);
-
-                chatBox.scrollTop = chatBox.scrollHeight;
-
-                if (wasVoiceInput && audioPayload) {
-                    playBase64Audio(audioPayload);
-                }
-
-            } catch (error) {
-                console.error('Error de conexión:', error);
-                removeTypingIndicator();
-                const errorDiv = document.createElement('div');
-                errorDiv.className = 'max-w-6xl mx-auto flex justify-center';
-                errorDiv.innerHTML = `
-                    <div class="bg-slate-100 border border-brand-highlight text-brand-primary text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
-                        <i class="fa-solid fa-circle-exclamation text-brand-highlight"></i> Error al conectar con el servidor n8n. Verifica el endpoint configurado.
-                    </div>
-                `;
-                chatBox.appendChild(errorDiv);
-                chatBox.scrollTop = chatBox.scrollHeight;
             }
-        }
 
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            sendChatMessage();
+            quickBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const promptText = btn.getAttribute('data-prompt');
+                    if (promptText) {
+                        userInput.value = promptText;
+                        sendChatMessage();
+                    }
+                });
+            });
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition && micBtn) {
+                const recognition = new SpeechRecognition();
+                recognition.lang = 'es-ES';
+                recognition.onresult = function (event) {
+                    const transcript = event.results[0][0].transcript;
+                    if (transcript) {
+                        userInput.value = transcript;
+                        sendChatMessage();
+                    }
+                };
+                micBtn.addEventListener('click', function () {
+                    try { recognition.start(); } catch (e) {}
+                });
+            } else if (micBtn) {
+                micBtn.style.display = 'none';
+            }
         });
     </script>
 </body>
