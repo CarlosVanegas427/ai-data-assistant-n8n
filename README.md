@@ -15,3 +15,9 @@ flowchart LR
     DB -->|Resultados Tabulares| AG
     AG -->|Texto Markdown + Audio Base64| UI
     UI -->|SheetJS| XLS[Exportación Excel .xlsx / .txt]
+---
+## 👨‍💻 Autor
+
+**Carlos Fernando Vanegas Alfonso**  
+*Ingeniero de Datos & Especialista en Automatización e Inteligencia Artificial*  
+[LinkedIn](https://www.linkedin.com/in/carlos-vanegas-0a2897218/) | [GitHub](https://github.com/CarlosVanegas427)
