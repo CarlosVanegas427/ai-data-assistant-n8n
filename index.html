@@ -166,15 +166,15 @@
 
             <!-- Prompts sugeridos rápidos -->
             <div class="space-y-2">
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-accent px-2">Consultas Rápidas</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-brand-accent px-2">Consultas Rápidas (Demo)</span>
                 <div class="space-y-1.5 text-xs text-slate-300">
-                    <button onclick="setPrompt('Resumen de ventas e ingresos por categoría en el último trimestre')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
+                    <button onclick="runDemoPrompt('Resumen de ventas e ingresos por categoría en el último trimestre')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
                         • Ventas trimestrales por categoría
                     </button>
-                    <button onclick="setPrompt('Top 10 productos con mayor margen operativo y rotación')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
+                    <button onclick="runDemoPrompt('Top 5 productos con mayor margen operativo y rotación')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
                         • Top productos por margen
                     </button>
-                    <button onclick="setPrompt('Tendencia de retención y tasa de abandono (churn) por segmento')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
+                    <button onclick="runDemoPrompt('Tendencia de retención y tasa de abandono (churn) por segmento')" class="w-full text-left p-2 rounded-lg bg-slate-800/40 hover:bg-slate-800 text-[11px] text-slate-300 hover:text-white transition-colors truncate">
                         • Análisis de retención y churn
                     </button>
                 </div>
@@ -185,7 +185,7 @@
         <div class="p-4 border-t border-slate-700/50 bg-brand-primary/80 space-y-1">
             <div class="flex items-center gap-2 text-xs text-brand-accent">
                 <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                <div class="truncate"><span class="font-medium text-slate-200">• Webhook Activo</span></div>
+                <div class="truncate"><span class="font-medium text-slate-200">• Modo Demo Interactivo</span></div>
             </div>
             <p class="text-[10px] text-slate-400">Orquestado con n8n & LLMs</p>
         </div>
@@ -211,7 +211,7 @@
                     <i class="fa-solid fa-square text-[10px]"></i> Detener Voz
                 </button>
                 <span class="bg-brand-accentSoft text-brand-primary text-xs font-semibold px-3 py-1 rounded-full border border-brand-accent flex items-center gap-1.5 shadow-sm">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Motor IA Listo
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Demo Activa
                 </span>
             </div>
         </header>
@@ -226,7 +226,7 @@
                 </div>
                 <div class="bg-white border border-brand-borderSoft p-5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-slate-700 leading-relaxed bot-response-content">
                     <p>¡Hola! Soy <strong>DataPulse AI</strong>, tu agente analítico conectado mediante flujos automatizados en <strong>n8n</strong>.</p>
-                    <p>Puedes consultarme por texto o voz para extraer métricas, cruzar tablas y exportar reportes directamente a <strong>Excel (.xlsx)</strong> o <strong>TXT</strong> sobre:</p>
+                    <p>Puedes probar esta <strong>versión interactiva de demostración</strong> haciendo clic en cualquiera de las consultas rápidas del menú izquierdo, o escribiendo tu propia pregunta para generar tablas exportables a <strong>Excel (.xlsx)</strong> y <strong>TXT</strong> sobre:</p>
                     <ul>
                         <li><strong>Data Warehouse (DWH):</strong> Evolución de ventas, márgenes, estacionalidad y comparativas interanuales.</li>
                         <li><strong>CRM & Clientes:</strong> Segmentación, tasa de retención, valor de vida del cliente (LTV) y churn.</li>
@@ -259,8 +259,10 @@
     </main>
 
     <script>
-        // CONFIGURACIÓN: Reemplaza esta URL con el endpoint Webhook de tu instancia n8n
+        // CONFIGURACIÓN: Si se mantiene la URL de ejemplo, funciona en Modo Demo Simulado automáticamente.
+        // Para conectar a un servidor real, reemplaza esta URL con tu Webhook de n8n.
         const N8N_WEBHOOK_URL = "https://tu-instancia-n8n.ejemplo.com/webhook/agente-analitico";
+        const IS_DEMO_MODE = N8N_WEBHOOK_URL.includes("ejemplo.com");
 
         const chatBox = document.getElementById('chat-box');
         const micBtn = document.getElementById('mic-btn');
@@ -270,9 +272,9 @@
 
         let usedMic = false;
 
-        function setPrompt(text) {
+        function runDemoPrompt(text) {
             userInput.value = text;
-            userInput.focus();
+            sendChatMessage();
         }
 
         function exportTableToExcel(table, filename) {
@@ -321,6 +323,74 @@
                 const parentTarget = table.closest('.tabla-exportable-oculta') || table;
                 parentTarget.parentNode.insertBefore(btnContainer, parentTarget.nextSibling);
             });
+        }
+
+        // ==========================================
+        // MOTOR DE RESPUESTAS SIMULADAS (MODO DEMO)
+        // ==========================================
+        function getSimulatedAgentResponse(query) {
+            const q = query.toLowerCase();
+
+            if (q.includes("venta") || q.includes("ingreso") || q.includes("trimestre") || q.includes("categor")) {
+                return `### 📊 Resumen de Ventas e Ingresos por Categoría (Último Trimestre)
+
+El agente SQL consultó el **Data Warehouse (DWH)** consolidando las transacciones del último trimestre. Se observa un crecimiento neto del **+14.8%** frente al periodo anterior, impulsado principalmente por *Cloud & Servicios* y *Analítica Empresarial*:
+
+| Categoría | Unidades Vendidas | Ingresos Totales (USD) | Margen Bruto | Variación YoY |
+| :--- | :---: | :---: | :---: | :---: |
+| Cloud & Infraestructura | 1,420 | $482,500 | 46.2% | +18.4% |
+| Analítica & BI | 980 | $315,200 | 54.0% | +22.1% |
+| Automatización RPA | 760 | $248,900 | 49.5% | +15.7% |
+| Soporte & Mantenimiento | 2,150 | $194,300 | 38.1% | +4.2% |
+| **Total Consolidado** | **5,310** | **$1,240,900** | **47.4%** | **+14.8%** |
+
+* **Hallazgo clave:** La categoría *Analítica & BI* lidera la rentabilidad operativa con un margen del 54.0%. Puedes descargar esta tabla directamente en **Excel** o **TXT** usando los botones inferiores.`;
+            }
+
+            if (q.includes("margen") || q.includes("producto") || q.includes("top") || q.includes("rotaci")) {
+                return `### 🏆 Top 5 Productos con Mayor Margen Operativo y Rotación
+
+A partir del cruce entre las tablas de **ERP (Inventario)** y **Facturación**, estos son los 5 productos de mayor contribución neta:
+
+| SKU / Código | Producto / Solución | Precio Promedio | Costo Unitario | Margen Operativo | Índice Rotación |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `PRD-104` | Suite Orquestación IA Enterprise | $4,500 | $1,350 | 70.0% | 9.4x |
+| `PRD-209` | Conector ETL Cloud Real-Time | $2,800 | $980 | 65.0% | 8.7x |
+| `PRD-312` | Módulo Gobierno & Seguridad RLS | $1,950 | $741 | 62.0% | 7.9x |
+| `PRD-118` | Bot RPA Conciliación Bancaria | $2,200 | $924 | 58.0% | 8.1x |
+| `PRD-405` | Dashboard Ejecutivo KPI Pack | $1,500 | $690 | 54.0% | 10.2x |
+
+* **Recomendación del Agente:** El SKU `PRD-405` presenta la rotación más alta (**10.2x**), convirtiéndose en el producto ideal de entrada para estrategias de *cross-selling* hacia la *Suite Orquestación IA*.`;
+            }
+
+            if (q.includes("retenci") || q.includes("churn") || q.includes("abandono") || q.includes("cliente")) {
+                return `### 📈 Análisis de Retención y Tasa de Abandono (Churn) por Segmento
+
+El modelo analítico sobre la base de **CRM** refleja una reducción sostenida del *churn* global de **1.3 puntos porcentuales** tras la implementación de alertas tempranas automatizadas:
+
+| Segmento de Cliente | Clientes Activos | Tasa Retención | Churn Trimestral | LTV Promedio (USD) | Estado Riesgo |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Corporativo / Enterprise | 145 | 96.8% | 3.2% | $48,500 | Bajo |
+| Mediana Empresa (Mid-Market) | 412 | 92.4% | 7.6% | $18,200 | Moderado |
+| PyMEs & Startups | 890 | 86.5% | 13.5% | $5,400 | Alto |
+| Sector Público / Institucional | 64 | 98.1% | 1.9% | $62,000 | Muy Bajo |
+
+* **Insight accionable:** El segmento *PyMEs & Startups* concentra el mayor índice de abandono (**13.5%**), principalmente durante los primeros 60 días de onboarding. Se sugiere activar un flujo automático de seguimiento en n8n al día 30.`;
+            }
+
+            // Respuesta genérica inteligente para cualquier otra consulta libre
+            return `### 🤖 Resultado de Consulta Analítica (Simulación Demo)
+
+He procesado tu solicitud: *"${escapeHTML(query)}"* ejecutando una consulta estructurada sobre el repositorio de datos de demostración:
+
+| Dimensión Analizada | Registros Procesados | Métrica Principal | Cumplimiento Meta | Tendencia |
+| :--- | :---: | :---: | :---: | :---: |
+| Región Norte | 14,280 | $412,300 | 104.2% | 🔼 +11.5% |
+| Región Centro | 21,640 | $638,900 | 108.7% | 🔼 +16.2% |
+| Región Sur | 9,850 | $289,400 | 96.4% | 🔽 -2.1% |
+| Canal Digital / Directo | 18,920 | $540,100 | 112.0% | 🔼 +24.8% |
+
+* **Nota de Arquitectura:** En un entorno productivo, este flujo recibe tu pregunta vía **Webhook en n8n**, un agente LLM genera la sentencia **SQL** segura de solo lectura contra **Redshift / PostgreSQL** y devuelve los resultados listos para exportar a **Excel (.xlsx)** o **TXT**.`;
         }
 
         // ==========================================
@@ -492,7 +562,7 @@
         }
 
         // ==========================================
-        // ENVÍO DE CONSULTA AL WEBHOOK DE N8N
+        // ENVÍO DE CONSULTA (DEMO O WEBHOOK N8N)
         // ==========================================
         async function sendChatMessage() {
             stopAudio();
@@ -519,6 +589,32 @@
 
             showTypingIndicator();
 
+            // Si estamos en Modo Demo, simulamos latencia de agente IA y respondemos con datos estructurados
+            if (IS_DEMO_MODE) {
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    const simulatedMarkdown = getSimulatedAgentResponse(message);
+                    const formattedHtml = renderText(simulatedMarkdown);
+
+                    const botMsgContainer = document.createElement('div');
+                    botMsgContainer.className = 'flex items-start gap-4 max-w-6xl mx-auto';
+                    botMsgContainer.innerHTML = `
+                        <div class="w-10 h-10 rounded-2xl bg-brand-primary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md border border-brand-accent/30">
+                            <i class="fa-solid fa-brain text-base"></i>
+                        </div>
+                        <div class="bg-white border border-brand-borderSoft p-5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-slate-700 overflow-x-auto bot-response-content">
+                            ${formattedHtml}
+                        </div>
+                    `;
+
+                    chatBox.appendChild(botMsgContainer);
+                    addDownloadButtons(botMsgContainer);
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }, 950);
+                return;
+            }
+
+            // Conexión real cuando se configura un Webhook válido de n8n
             try {
                 const response = await fetch(N8N_WEBHOOK_URL, {
                     method: 'POST',
