@@ -226,13 +226,13 @@
                 </div>
                 <div class="bg-white border border-brand-borderSoft p-5 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-slate-700 leading-relaxed bot-response-content">
                     <p>¡Hola! Soy <strong>DataPulse AI</strong>, tu agente analítico conectado mediante flujos automatizados en <strong>n8n</strong>.</p>
-                    <p>Puedes probar esta <strong>versión interactiva de demostración</strong> haciendo clic en cualquiera de las consultas rápidas del menú izquierdo, o escribiendo tu propia pregunta para generar tablas exportables a <strong>Excel (.xlsx)</strong> y <strong>TXT</strong> sobre:</p>
+                    <p>Puedes saludarme, preguntarme cómo funciona mi arquitectura o solicitar análisis de datos para generar tablas exportables a <strong>Excel (.xlsx)</strong> y <strong>TXT</strong> sobre:</p>
                     <ul>
                         <li><strong>Data Warehouse (DWH):</strong> Evolución de ventas, márgenes, estacionalidad y comparativas interanuales.</li>
                         <li><strong>CRM & Clientes:</strong> Segmentación, tasa de retención, valor de vida del cliente (LTV) y churn.</li>
                         <li><strong>ERP & Operaciones:</strong> Rotación de inventario, niveles de cumplimiento y tiempos de entrega.</li>
                     </ul>
-                    <p class="text-xs text-brand-secondary font-medium pt-1">¿Qué indicador o conjunto de datos deseas analizar hoy?</p>
+                    <p class="text-xs text-brand-secondary font-medium pt-1">¿En qué puedo ayudarte hoy?</p>
                 </div>
             </div>
 
@@ -242,7 +242,7 @@
         <div class="p-4 bg-gradient-to-t from-brand-bgLight to-transparent">
             <div class="max-w-6xl mx-auto">
                 <form id="chat-form" class="bg-white p-2 rounded-2xl shadow-xl border border-brand-borderSoft flex items-center gap-2 focus-within:ring-2 focus-within:ring-brand-accent focus-within:border-brand-accent transition-all">
-                    <input type="text" id="user-input" placeholder="Escribe o dicta tu consulta analítica (ej. Ventas por región en Q3)..." class="flex-1 px-4 py-3 focus:outline-none text-brand-primary placeholder-slate-400 bg-transparent text-sm" required autocomplete="off">
+                    <input type="text" id="user-input" placeholder="Saluda o escribe una consulta analítica (ej. Hola, o Ventas del trimestre)..." class="flex-1 px-4 py-3 focus:outline-none text-brand-primary placeholder-slate-400 bg-transparent text-sm" required autocomplete="off">
                     
                     <button type="button" id="mic-btn" title="Hablar por micrófono" class="bg-slate-100 hover:bg-brand-accentSoft text-brand-primary w-11 h-11 rounded-xl flex items-center justify-center transition-colors shadow-sm flex-shrink-0">
                         <i class="fa-solid fa-microphone text-sm" id="mic-icon"></i>
@@ -260,7 +260,6 @@
 
     <script>
         // CONFIGURACIÓN: Si se mantiene la URL de ejemplo, funciona en Modo Demo Simulado automáticamente.
-        // Para conectar a un servidor real, reemplaza esta URL con tu Webhook de n8n.
         const N8N_WEBHOOK_URL = "https://tu-instancia-n8n.ejemplo.com/webhook/agente-analitico";
         const IS_DEMO_MODE = N8N_WEBHOOK_URL.includes("ejemplo.com");
 
@@ -326,15 +325,46 @@
         }
 
         // ==========================================
-        // MOTOR DE RESPUESTAS SIMULADAS (MODO DEMO)
+        // MOTOR DE RESPUESTAS CONVERSACIONAL + DEMO
         // ==========================================
         function getSimulatedAgentResponse(query) {
-            const q = query.toLowerCase();
+            const q = query.toLowerCase().trim()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); // Quita tildes para facilitar coincidencias
 
+            // 1. Saludos y charla inicial
+            if (/^(hola|buenos dias|buenas tardes|buenas noches|hey|que tal|saludos|como estas|hola como estas|buen dia)\b/.test(q)) {
+                return `¡Hola! 👋 Qué gusto saludarte. Estoy activo y conectado en **Modo Demo Interactivo**.
+
+Puedo ayudarte a simular consultas de inteligencia de negocios y generar reportes descargables en **Excel (.xlsx)** o **TXT**. Prueba pedirme algo como:
+* *"Muéstrame las ventas del último trimestre"*
+* *"¿Cuáles son los productos con mayor margen?"*
+* *"Analiza la retención y el churn de clientes"*
+* *"¿Cómo funciona tu arquitectura con n8n?"*`;
+            }
+
+            // 2. Preguntas sobre identidad, arquitectura o funcionamiento
+            if (q.includes("quien eres") || q.includes("que haces") || q.includes("como funcionas") || q.includes("arquitectura") || q.includes("n8n") || q.includes("ayuda")) {
+                return `Soy **DataPulse AI**, una interfaz conversacional diseñada por **Carlos Vanegas** para demostrar cómo integrar **Agentes de Inteligencia Artificial** con flujos de automatización en **n8n** y bases de datos empresariales.
+
+### ⚙️ ¿Cómo opero en producción?
+1. **Captura Multimodal:** Recibo tu consulta por texto o voz (`Web Speech API`).
+2. **Orquestación n8n:** Envío la petición mediante un `Webhook POST` hacia un flujo en n8n donde un Agente LLM interpreta la intención.
+3. **Consulta SQL Segura:** El agente consulta vistas gobernadas en **PostgreSQL / Redshift** (con reglas de solo lectura).
+4. **Entrega Accionable:** Devuelvo el análisis ejecutivo en Markdown junto con tablas exportables a **Excel** mediante `SheetJS`.
+
+¿Te gustaría que ejecutemos una consulta de prueba sobre ventas o clientes?`;
+            }
+
+            // 3. Agradecimientos o despedidas
+            if (/^(gracias|muchas gracias|excelente|genial|perfecto|adios|chao|hasta luego)\b/.test(q)) {
+                return `¡Con mucho gusto! 😊 Si necesitas explorar otro indicador de negocio o descargar otro reporte en Excel, aquí sigo disponible.`;
+            }
+
+            // 4. Consultas de Ventas / Ingresos
             if (q.includes("venta") || q.includes("ingreso") || q.includes("trimestre") || q.includes("categor")) {
                 return `### 📊 Resumen de Ventas e Ingresos por Categoría (Último Trimestre)
 
-El agente SQL consultó el **Data Warehouse (DWH)** consolidando las transacciones del último trimestre. Se observa un crecimiento neto del **+14.8%** frente al periodo anterior, impulsado principalmente por *Cloud & Servicios* y *Analítica Empresarial*:
+El agente SQL consultó el **Data Warehouse (DWH)** consolidando las transacciones del último trimestre. Se observa un crecimiento neto del **+14.8%** frente al periodo anterior:
 
 | Categoría | Unidades Vendidas | Ingresos Totales (USD) | Margen Bruto | Variación YoY |
 | :--- | :---: | :---: | :---: | :---: |
@@ -344,9 +374,10 @@ El agente SQL consultó el **Data Warehouse (DWH)** consolidando las transaccion
 | Soporte & Mantenimiento | 2,150 | $194,300 | 38.1% | +4.2% |
 | **Total Consolidado** | **5,310** | **$1,240,900** | **47.4%** | **+14.8%** |
 
-* **Hallazgo clave:** La categoría *Analítica & BI* lidera la rentabilidad operativa con un margen del 54.0%. Puedes descargar esta tabla directamente en **Excel** o **TXT** usando los botones inferiores.`;
+* **Hallazgo clave:** La categoría *Analítica & BI* lidera la rentabilidad operativa con un margen del 54.0%. Puedes descargar esta tabla usando los botones inferiores.`;
             }
 
+            // 5. Consultas de Margen / Productos
             if (q.includes("margen") || q.includes("producto") || q.includes("top") || q.includes("rotaci")) {
                 return `### 🏆 Top 5 Productos con Mayor Margen Operativo y Rotación
 
@@ -354,19 +385,20 @@ A partir del cruce entre las tablas de **ERP (Inventario)** y **Facturación**, 
 
 | SKU / Código | Producto / Solución | Precio Promedio | Costo Unitario | Margen Operativo | Índice Rotación |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| `PRD-104` | Suite Orquestación IA Enterprise | $4,500 | $1,350 | 70.0% | 9.4x |
-| `PRD-209` | Conector ETL Cloud Real-Time | $2,800 | $980 | 65.0% | 8.7x |
-| `PRD-312` | Módulo Gobierno & Seguridad RLS | $1,950 | $741 | 62.0% | 7.9x |
-| `PRD-118` | Bot RPA Conciliación Bancaria | $2,200 | $924 | 58.0% | 8.1x |
-| `PRD-405` | Dashboard Ejecutivo KPI Pack | $1,500 | $690 | 54.0% | 10.2x |
+| \`PRD-104\` | Suite Orquestación IA Enterprise | $4,500 | $1,350 | 70.0% | 9.4x |
+| \`PRD-209\` | Conector ETL Cloud Real-Time | $2,800 | $980 | 65.0% | 8.7x |
+| \`PRD-312\` | Módulo Gobierno & Seguridad RLS | $1,950 | $741 | 62.0% | 7.9x |
+| \`PRD-118\` | Bot RPA Conciliación Bancaria | $2,200 | $924 | 58.0% | 8.1x |
+| \`PRD-405\` | Dashboard Ejecutivo KPI Pack | $1,500 | $690 | 54.0% | 10.2x |
 
-* **Recomendación del Agente:** El SKU `PRD-405` presenta la rotación más alta (**10.2x**), convirtiéndose en el producto ideal de entrada para estrategias de *cross-selling* hacia la *Suite Orquestación IA*.`;
+* **Recomendación del Agente:** El SKU \`PRD-405\` presenta la rotación más alta (**10.2x**), ideal como producto de entrada para *cross-selling*.`;
             }
 
+            // 6. Consultas de Retención / Churn / Clientes
             if (q.includes("retenci") || q.includes("churn") || q.includes("abandono") || q.includes("cliente")) {
                 return `### 📈 Análisis de Retención y Tasa de Abandono (Churn) por Segmento
 
-El modelo analítico sobre la base de **CRM** refleja una reducción sostenida del *churn* global de **1.3 puntos porcentuales** tras la implementación de alertas tempranas automatizadas:
+El modelo analítico sobre la base de **CRM** refleja una reducción sostenida del *churn* global de **1.3 puntos porcentuales**:
 
 | Segmento de Cliente | Clientes Activos | Tasa Retención | Churn Trimestral | LTV Promedio (USD) | Estado Riesgo |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -375,22 +407,22 @@ El modelo analítico sobre la base de **CRM** refleja una reducción sostenida d
 | PyMEs & Startups | 890 | 86.5% | 13.5% | $5,400 | Alto |
 | Sector Público / Institucional | 64 | 98.1% | 1.9% | $62,000 | Muy Bajo |
 
-* **Insight accionable:** El segmento *PyMEs & Startups* concentra el mayor índice de abandono (**13.5%**), principalmente durante los primeros 60 días de onboarding. Se sugiere activar un flujo automático de seguimiento en n8n al día 30.`;
+* **Insight accionable:** El segmento *PyMEs & Startups* concentra el mayor índice de abandono (**13.5%**), principalmente durante los primeros 60 días de onboarding.`;
             }
 
-            // Respuesta genérica inteligente para cualquier otra consulta libre
+            // 7. Cualquier otra consulta libre
             return `### 🤖 Resultado de Consulta Analítica (Simulación Demo)
 
-He procesado tu solicitud: *"${escapeHTML(query)}"* ejecutando una consulta estructurada sobre el repositorio de datos de demostración:
+He procesado tu mensaje: *"${escapeHTML(query)}"* ejecutando una consulta estructurada sobre el repositorio de demostración:
 
 | Dimensión Analizada | Registros Procesados | Métrica Principal | Cumplimiento Meta | Tendencia |
 | :--- | :---: | :---: | :---: | :---: |
-| Región Norte | 14,280 | $412,300 | 104.2% | 🔼 +11.5% |
-| Región Centro | 21,640 | $638,900 | 108.7% | 🔼 +16.2% |
-| Región Sur | 9,850 | $289,400 | 96.4% | 🔽 -2.1% |
-| Canal Digital / Directo | 18,920 | $540,100 | 112.0% | 🔼 +24.8% |
+| Región Norte | 14,280 | $412,300 | 104.2% | +11.5% |
+| Región Centro | 21,640 | $638,900 | 108.7% | +16.2% |
+| Región Sur | 9,850 | $289,400 | 96.4% | -2.1% |
+| Canal Digital / Directo | 18,920 | $540,100 | 112.0% | +24.8% |
 
-* **Nota de Arquitectura:** En un entorno productivo, este flujo recibe tu pregunta vía **Webhook en n8n**, un agente LLM genera la sentencia **SQL** segura de solo lectura contra **Redshift / PostgreSQL** y devuelve los resultados listos para exportar a **Excel (.xlsx)** o **TXT**.`;
+* **Tip:** También puedes saludarme o hacer clic en las consultas rápidas del panel izquierdo para ver otros escenarios.`;
         }
 
         // ==========================================
@@ -573,23 +605,24 @@ He procesado tu solicitud: *"${escapeHTML(query)}"* ejecutando una consulta estr
             const wasVoiceInput = usedMic;
             usedMic = false;
             
-            chatBox.innerHTML += `
-                <div class="flex flex-row-reverse items-start gap-4 max-w-6xl mx-auto">
-                    <div class="w-10 h-10 rounded-2xl bg-brand-secondary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md">
-                        <i class="fa-solid fa-user text-sm"></i>
-                    </div>
-                    <div class="bg-brand-secondary text-white p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] leading-relaxed text-sm">
-                        ${escapeHTML(message)}
-                    </div>
+            const userMsgDiv = document.createElement('div');
+            userMsgDiv.className = 'flex flex-row-reverse items-start gap-4 max-w-6xl mx-auto';
+            userMsgDiv.innerHTML = `
+                <div class="w-10 h-10 rounded-2xl bg-brand-secondary text-brand-accent flex items-center justify-center flex-shrink-0 shadow-md">
+                    <i class="fa-solid fa-user text-sm"></i>
+                </div>
+                <div class="bg-brand-secondary text-white p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] leading-relaxed text-sm">
+                    ${escapeHTML(message)}
                 </div>
             `;
+            chatBox.appendChild(userMsgDiv);
             
             userInput.value = '';
             chatBox.scrollTop = chatBox.scrollHeight;
 
             showTypingIndicator();
 
-            // Si estamos en Modo Demo, simulamos latencia de agente IA y respondemos con datos estructurados
+            // Modo Demo Simulado
             if (IS_DEMO_MODE) {
                 setTimeout(() => {
                     removeTypingIndicator();
@@ -610,7 +643,7 @@ He procesado tu solicitud: *"${escapeHTML(query)}"* ejecutando una consulta estr
                     chatBox.appendChild(botMsgContainer);
                     addDownloadButtons(botMsgContainer);
                     chatBox.scrollTop = chatBox.scrollHeight;
-                }, 950);
+                }, 700);
                 return;
             }
 
@@ -670,13 +703,14 @@ He procesado tu solicitud: *"${escapeHTML(query)}"* ejecutando una consulta estr
             } catch (error) {
                 console.error('Error de conexión:', error);
                 removeTypingIndicator();
-                chatBox.innerHTML += `
-                    <div class="max-w-6xl mx-auto flex justify-center">
-                        <div class="bg-slate-100 border border-brand-highlight text-brand-primary text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
-                            <i class="fa-solid fa-circle-exclamation text-brand-highlight"></i> Error al conectar con el servidor n8n. Verifica el endpoint configurado.
-                        </div>
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'max-w-6xl mx-auto flex justify-center';
+                errorDiv.innerHTML = `
+                    <div class="bg-slate-100 border border-brand-highlight text-brand-primary text-xs px-4 py-2.5 rounded-xl flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-brand-highlight"></i> Error al conectar con el servidor n8n. Verifica el endpoint configurado.
                     </div>
                 `;
+                chatBox.appendChild(errorDiv);
                 chatBox.scrollTop = chatBox.scrollHeight;
             }
         }
