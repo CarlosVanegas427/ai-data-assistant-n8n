@@ -2,6 +2,9 @@
 
 Interfaz web interactiva conectada a flujos de automatización en **n8n** y **Agentes de Inteligencia Artificial** para consultar bases de datos empresariales mediante lenguaje natural (texto o voz), renderizar análisis en Markdown y exportar resultados tabulares directamente a **Excel (`.xlsx`)** o **texto plano (`.txt`)**.
 
+## 🚀 Demo Interactivo en Vivo
+👉 **[Abrir Interfaz Web DataPulse AI (GitHub Pages)](https://carlosvanegas427.github.io/ai-data-assistant-n8n/)**
+
 ---
 
 ## 🏗️ Arquitectura de la Solución
